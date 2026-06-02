@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account - GINGERZONE</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body data-theme="nebula">
+
+    <!-- Decorative Blobs -->
+    <div class="blob-container">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <!-- Navigation Header -->
+    <nav class="nav-bar">
+        <div class="logo" onclick="window.location.href='index.html'">💜 GINGERZONE</div>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li>
+                <div class="theme-selector">
+                    <div class="theme-dot nebula active" onclick="switchTheme('nebula', event)" title="Midnight Nebula"></div>
+                    <div class="theme-dot electric" onclick="switchTheme('electric', event)" title="Electric Aura"></div>
+                    <div class="theme-dot amethyst" onclick="switchTheme('amethyst', event)" title="Amethyst Dream"></div>
+                </div>
+            </li>
+            <li><a href="login.html" class="btn-glow">Sign In</a></li>
+        </ul>
+    </nav>
+
+    <!-- Sign Up Form Wrapper -->
+    <div class="auth-wrapper">
+        <div class="auth-card glass-panel">
+            <h2>Join GINGERZONE</h2>
+            <p class="auth-subtitle">Create your digital portal and find your vibe.</p>
+
+            <form class="auth-form" onsubmit="handleSignup(event)">
+                <label for="username">Pick a Username</label>
+                <input type="text" id="username" class="input-glow" placeholder="e.g. neon_ginger" required>
+
+                <label for="email">Email Address</label>
+                <input type="email" id="email" class="input-glow" placeholder="you@example.com" required>
+
+                <label for="password">Choose Password</label>
+                <input type="password" id="password" class="input-glow" placeholder="••••••••" required minlength="6">
+
+                <button type="submit" class="btn-glow" style="margin-top: 15px; justify-content: center;">Create Account</button>
+            </form>
+
+            <p class="auth-footer">
+                Already have an account? <a href="login.html">Sign In</a>
+            </p>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        window.addEventListener('DOMContentLoaded', initApp);
+
+        function handleSignup(event) {
+            event.preventDefault();
+            const usernameInput = document.getElementById('username').value.trim();
+            const emailInput = document.getElementById('email').value.trim();
+            const passwordInput = document.getElementById('password').value;
+
+            if (!usernameInput || !emailInput || !passwordInput) {
+                alert("Please fill all details!");
+                return;
+            }
+
+            // Retrieve existing users or create new array
+            let users = JSON.parse(localStorage.getItem('gingerzone_users')) || [];
+
+            // Check if username or email already exists
+            const userExists = users.some(u => u.username.toLowerCase() === usernameInput.toLowerCase() || u.email.toLowerCase() === emailInput.toLowerCase());
+
+            if (userExists) {
+                alert("Username or Email already registered. Try another or Log In!");
+                return;
+            }
+
+            // Register user
+            const newUser = {
+                username: usernameInput,
+                email: emailInput,
+                password: passwordInput,
+                registeredAt: new Date().toISOString()
+            };
+
+            users.push(newUser);
+            localStorage.setItem('gingerzone_users', JSON.stringify(users));
+
+            // Automatically log in newly created user
+            localStorage.setItem('gingerzone_current_user', JSON.stringify({
+                username: newUser.username,
+                email: newUser.email
+            }));
+
+            // Create initial default anonymous messages for the user so their inbox isn't empty!
+            const initialMessages = [
+                {
+                    id: 'init-1',
+                    sender: 'Anonymous Ghost',
+                    content: 'Welcome to GINGERZONE! Share your link to get real anonymous notes here! 🤫🔮',
+                    timestamp: new Date().toISOString()
+                },
+                {
+                    id: 'init-2',
+                    sender: 'Anonymous Admirer',
+                    content: 'Someone thinks your profile vibe is absolutely immaculate. Swipe left/right in Matches to find them! ✨💜',
+                    timestamp: new Date(Date.now() - 3600000).toISOString()
+                }
+            ];
+            localStorage.setItem(`gingerzone_anon_inbox_${newUser.username}`, JSON.stringify(initialMessages));
+
+            alert("Account created successfully! Welcome to the zone.");
+            window.location.href = "dashboard.html";
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Welcome to GINGERZONE - the ultimate blue and purple themed social hub for matching, anonymous chatting, playing truth or dare, and sharing stories.">
+    <title>GINGERZONE - Premium Social Space</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body data-theme="nebula">
+
+    <!-- Decorative Blobs -->
+    <div class="blob-container">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <!-- Navigation Header -->
+    <nav class="nav-bar">
+        <div class="logo" onclick="window.location.href='index.html'">💜 GINGERZONE</div>
+        <ul class="nav-links">
+            <li><a href="index.html" class="active">Home</a></li>
+            <li><a href="dashboard.html">Matches</a></li>
+            <li><a href="dashboard.html">Games</a></li>
+            <li><a href="dashboard.html">Stories</a></li>
+            <!-- Theme dot switcher on nav -->
+            <li>
+                <div class="theme-selector">
+                    <div class="theme-dot nebula active" onclick="switchTheme('nebula', event)" title="Midnight Nebula"></div>
+                    <div class="theme-dot electric" onclick="switchTheme('electric', event)" title="Electric Aura"></div>
+                    <div class="theme-dot amethyst" onclick="switchTheme('amethyst', event)" title="Amethyst Dream"></div>
+                </div>
+            </li>
+            <li><a href="login.html" class="btn-glow" id="nav-auth-btn">Join Now</a></li>
+        </ul>
+    </nav>
+
+    <!-- Hero Showcase Section -->
+    <header class="hero-section">
+        <div class="hero-content">
+            <h1>Spark Real Vibes in the GINGERZONE</h1>
+            <p>Connect with local matches, read immersive stories, challenge friends with custom Truth or Dare spins, or gather mysterious anonymous notes in your private inbox. All under an ultra-sleek, glowing backdrop.</p>
+            <div class="hero-btns" id="hero-btn-container">
+                <a href="signup.html" class="btn-glow">Create Account</a>
+                <a href="login.html" class="btn-secondary">Sign In</a>
+            </div>
+        </div>
+        <div class="hero-visual">
+            <!-- Glassmorphic floating card showing mock profiles -->
+            <div class="profile-card floating-card" style="background-image: url('https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=340&q=80');">
+                <div class="profile-info-panel">
+                    <h2 class="profile-title">Chloe <span class="profile-age">22</span></h2>
+                    <p class="profile-bio">DJ, sunset chaser, and ginger tea lover. Swipe right if you like deep tech house or neon aesthetics! ✨</p>
+                    <div class="profile-tags">
+                        <span class="profile-tag">🎧 Music</span>
+                        <span class="profile-tag">📸 Vibes</span>
+                    </div>
+                </div>
+            </div>
+            <!-- Second card behind it -->
+            <div class="profile-card floating-card-2" style="background-image: url('https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=340&q=80');">
+                <div class="profile-info-panel">
+                    <h2 class="profile-title">Dorian <span class="profile-age">25</span></h2>
+                    <p class="profile-bio">Coffee enthusiast & UI Designer. Challenge me to a Truth or Dare game if you dare!</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Grid Features Overview -->
+    <section class="features-grid">
+        <div class="feature-card glass-panel" onclick="window.location.href='dashboard.html?tab=matches'">
+            <span class="feature-icon">🔥</span>
+            <h3>Dynamic Matches</h3>
+            <p>Experience an immersive card-swiping matcher. Get instant match notifications and chat live with full responses.</p>
+        </div>
+        <div class="feature-card glass-panel" onclick="window.location.href='dashboard.html?tab=anonymous'">
+            <span class="feature-icon">👻</span>
+            <h3>Anonymous Notes</h3>
+            <p>Generate a customized message link. Share it online, and read top-secret compliments inside your sleek glass dashboard inbox.</p>
+        </div>
+        <div class="feature-card glass-panel" onclick="window.location.href='dashboard.html?tab=games'">
+            <span class="feature-icon">🎮</span>
+            <h3>Truth or Dare</h3>
+            <p>Play with a custom interactive wheel and 3D card flips. Draw from Classic, Party, or Extreme pools, or insert custom dares!</p>
+        </div>
+        <div class="feature-card glass-panel" onclick="window.location.href='dashboard.html?tab=stories'">
+            <span class="feature-icon">📸</span>
+            <h3>Vibrant Stories</h3>
+            <p>Share status bubbles with gradient cards or read posts from others in an auto-advancing fullscreen immersive reader.</p>
+        </div>
+    </section>
+
+    <!-- Logic wire-up -->
+    <script src="script.js"></script>
+    <script>
+        // Adjust landing UI depending on localStorage credentials
+        window.addEventListener('DOMContentLoaded', () => {
+            initApp();
+            
+            const currentUser = JSON.parse(localStorage.getItem('gingerzone_current_user'));
+            const authBtn = document.getElementById('nav-auth-btn');
+            const heroBtnContainer = document.getElementById('hero-btn-container');
+
+            if (currentUser) {
+                // User logged in
+                authBtn.innerText = 'Dashboard';
+                authBtn.href = 'dashboard.html';
+                
+                heroBtnContainer.innerHTML = `
+                    <a href="dashboard.html" class="btn-glow">Enter GINGERZONE</a>
+                    <button onclick="logout()" class="btn-secondary">Sign Out</button>
+                `;
+            }
+        });
+    </script>
+</body>
+</html>

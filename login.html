@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In - GINGERZONE</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body data-theme="nebula">
+
+    <!-- Decorative Blobs -->
+    <div class="blob-container">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <!-- Navigation Header -->
+    <nav class="nav-bar">
+        <div class="logo" onclick="window.location.href='index.html'">💜 GINGERZONE</div>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li>
+                <div class="theme-selector">
+                    <div class="theme-dot nebula active" onclick="switchTheme('nebula', event)" title="Midnight Nebula"></div>
+                    <div class="theme-dot electric" onclick="switchTheme('electric', event)" title="Electric Aura"></div>
+                    <div class="theme-dot amethyst" onclick="switchTheme('amethyst', event)" title="Amethyst Dream"></div>
+                </div>
+            </li>
+            <li><a href="signup.html" class="btn-glow">Join Now</a></li>
+        </ul>
+    </nav>
+
+    <!-- Login Form Wrapper -->
+    <div class="auth-wrapper">
+        <div class="auth-card glass-panel">
+            <h2>Welcome Back</h2>
+            <p class="auth-subtitle">Log in to enter your glowing social sanctuary.</p>
+
+            <form class="auth-form" onsubmit="handleLogin(event)">
+                <label for="email">Email Address or Username</label>
+                <input type="text" id="email" class="input-glow" placeholder="you@example.com or username" required>
+
+                <label for="password">Password</label>
+                <input type="password" id="password" class="input-glow" placeholder="••••••••" required>
+
+                <button type="submit" class="btn-glow" style="margin-top: 15px; justify-content: center;">Sign In</button>
+            </form>
+
+            <p class="auth-footer">
+                Don't have an account? <a href="signup.html">Join Now</a>
+            </p>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        window.addEventListener('DOMContentLoaded', initApp);
+
+        function handleLogin(event) {
+            event.preventDefault();
+            const emailOrUser = document.getElementById('email').value.trim().toLowerCase();
+            const passwordInput = document.getElementById('password').value;
+
+            if (!emailOrUser || !passwordInput) {
+                alert("Please enter both credentials!");
+                return;
+            }
+
+            // Retrieve registered users
+            let users = JSON.parse(localStorage.getItem('gingerzone_users')) || [];
+
+            // Find matching user
+            const matchedUser = users.find(u => 
+                u.email.toLowerCase() === emailOrUser || 
+                u.username.toLowerCase() === emailOrUser
+            );
+
+            if (!matchedUser) {
+                alert("No registered account found with that email/username. Please Sign Up first!");
+                return;
+            }
+
+            if (matchedUser.password !== passwordInput) {
+                alert("Incorrect password. Please try again!");
+                return;
+            }
+
+            // Log in user
+            localStorage.setItem('gingerzone_current_user', JSON.stringify({
+                username: matchedUser.username,
+                email: matchedUser.email
+            }));
+
+            alert(`Welcome back, ${matchedUser.username}!`);
+            window.location.href = "dashboard.html";
+        }
+    </script>
+</body>
+</html>

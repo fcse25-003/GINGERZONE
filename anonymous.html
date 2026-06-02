@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Send Anonymous Note - GINGERZONE</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .vibe-selectors {
+            display: flex;
+            justify-content: space-around;
+            margin: 15px 0;
+            background: rgba(255, 255, 255, 0.03);
+            padding: 10px;
+            border-radius: 12px;
+            border: 1px solid var(--panel-border);
+        }
+        .vibe-emoji {
+            font-size: 1.8rem;
+            cursor: pointer;
+            padding: 6px 12px;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+        .vibe-emoji:hover, .vibe-emoji.active {
+            background: var(--btn-primary);
+            transform: scale(1.2);
+        }
+        .char-counter {
+            text-align: right;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+    </style>
+</head>
+<body data-theme="nebula">
+
+    <!-- Decorative Blobs -->
+    <div class="blob-container">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <!-- Navigation Header -->
+    <nav class="nav-bar">
+        <div class="logo" onclick="window.location.href='index.html'">💜 GINGERZONE</div>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="signup.html" class="btn-glow">Create My Account</a></li>
+        </ul>
+    </nav>
+
+    <!-- Anonymous Sender Card -->
+    <div class="auth-wrapper">
+        <div class="auth-card glass-panel" id="send-card">
+            <h2>Send Secret Note 🤫</h2>
+            <p class="auth-subtitle">Send a completely anonymous message to <strong id="target-username" style="color: var(--accent-blue);">someone</strong>.</p>
+
+            <form class="auth-form" onsubmit="sendSecretMessage(event)">
+                <label for="secret-msg">Your Anonymous Message</label>
+                <textarea id="secret-msg" class="input-glow" rows="5" maxlength="300" placeholder="Type something sweet, honest, or challenging... they'll never know it's you!" required oninput="updateCharCount()"></textarea>
+                <div class="char-counter"><span id="char-count">0</span> / 300</div>
+
+                <label>Select Your Secret Vibe</label>
+                <div class="vibe-selectors">
+                    <div class="vibe-emoji active" onclick="selectVibe('🕵️', this)">🕵️</div>
+                    <div class="vibe-emoji" onclick="selectVibe('👻', this)">👻</div>
+                    <div class="vibe-emoji" onclick="selectVibe('💖', this)">💖</div>
+                    <div class="vibe-emoji" onclick="selectVibe('🃏', this)">🃏</div>
+                    <div class="vibe-emoji" onclick="selectVibe('🔥', this)">🔥</div>
+                </div>
+
+                <button type="submit" class="btn-glow" style="margin-top: 15px; justify-content: center;">Send Anonymously 🚀</button>
+            </form>
+        </div>
+
+        <!-- Success Panel (Hidden initially) -->
+        <div class="auth-card glass-panel" id="success-card" style="display: none;">
+            <div style="font-size: 4rem; margin-bottom: 20px;">🤫✨</div>
+            <h2>Secret Sent!</h2>
+            <p class="auth-subtitle" style="margin-bottom: 25px;">Your anonymous vibe check has been beamed successfully. They will find it in their dashboard inbox!</p>
+            
+            <div style="display: flex; flex-direction: column; gap: 15px;">
+                <a href="signup.html" class="btn-glow" style="justify-content: center;">Create My GINGERZONE Account</a>
+                <a href="index.html" class="btn-secondary" style="justify-content: center;">Go to GINGERZONE Home</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        let selectedVibeEmoji = '🕵️';
+        let targetUser = '';
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initApp();
+            
+            // Extract the username from URL parameters (e.g. ?to=john_doe)
+            const urlParams = new URLSearchParams(window.location.search);
+            targetUser = urlParams.get('to');
+
+            const labelUser = document.getElementById('target-username');
+
+            if (!targetUser) {
+                // If no specific target, default to first user in list, or fallback
+                const users = JSON.parse(localStorage.getItem('gingerzone_users')) || [];
+                if (users.length > 0) {
+                    targetUser = users[0].username;
+                } else {
+                    targetUser = 'GINGERZONE Guest';
+                }
+            }
+
+            labelUser.innerText = `@${targetUser}`;
+        });
+
+        function updateCharCount() {
+            const textarea = document.getElementById('secret-msg');
+            const countLabel = document.getElementById('char-count');
+            countLabel.innerText = textarea.value.length;
+        }
+
+        function selectVibe(emoji, element) {
+            selectedVibeEmoji = emoji;
+            const allEmojis = document.querySelectorAll('.vibe-emoji');
+            allEmojis.forEach(el => el.classList.remove('active'));
+            element.classList.add('active');
+        }
+
+        function sendSecretMessage(event) {
+            event.preventDefault();
+            const content = document.getElementById('secret-msg').value.trim();
+
+            if (!content) return;
+
+            // Load target's inbox
+            const inboxKey = `gingerzone_anon_inbox_${targetUser}`;
+            let inbox = JSON.parse(localStorage.getItem(inboxKey)) || [];
+
+            // Add new message
+            const newMsg = {
+                id: 'msg-' + Date.now() + Math.random().toString(36).substr(2, 5),
+                sender: `Anonymous ${selectedVibeEmoji}`,
+                content: content,
+                timestamp: new Date().toISOString()
+            };
+
+            inbox.unshift(newMsg); // Put newest first
+            localStorage.setItem(inboxKey, JSON.stringify(inbox));
+
+            // Display success card
+            document.getElementById('send-card').style.display = 'none';
+            document.getElementById('success-card').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
